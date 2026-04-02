@@ -85,6 +85,9 @@ ITERM_ID="${ITERM_SESSION_ID:-}"
 # Get the Claude Code process PID (parent of this hook script)
 CC_PID="${PPID}"
 
+# Detect terminal application
+TERMINAL_APP="${TERM_PROGRAM:-}"
+
 # Write session JSON
 SESSION_FILE="$SESSIONS_DIR/${SESSION_ID}.json"
 
@@ -97,7 +100,9 @@ cat > "$SESSION_FILE" << EOF
   "lastMessage": $([ -n "$MESSAGE" ] && echo "\"$MESSAGE\"" || echo "null"),
   "itermSessionId": $([ -n "$ITERM_ID" ] && echo "\"$ITERM_ID\"" || echo "null"),
   "pid": $CC_PID,
-  "updatedAt": "$TIMESTAMP"
+  "updatedAt": "$TIMESTAMP",
+  "taskDescription": $([ -n "$MESSAGE" ] && echo "\"$MESSAGE\"" || echo "null"),
+  "terminal": $([ -n "$TERMINAL_APP" ] && echo "\"$TERMINAL_APP\"" || echo "null")
 }
 EOF
 

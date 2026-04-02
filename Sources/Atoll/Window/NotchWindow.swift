@@ -5,13 +5,6 @@ final class NotchWindow {
     private var panel: NSPanel?
     private let sessionManager: SessionManager
 
-    // Notch dimensions (logical points, MacBook Pro 14"/16")
-    private let notchWidth: CGFloat = 200
-    private let notchHeight: CGFloat = 32
-    private let pillPadding: CGFloat = 12
-    private let expandedWidth: CGFloat = 380
-    private let expandedHeight: CGFloat = 420
-
     init(sessionManager: SessionManager) {
         self.sessionManager = sessionManager
     }
@@ -19,12 +12,28 @@ final class NotchWindow {
     func show() {
         guard let screen = NSScreen.main else { return }
 
-        let hasNotch = screen.safeAreaInsets.top > 0
+        let safeTop = screen.safeAreaInsets.top
+        let hasNotch = safeTop > 0
         let screenFrame = screen.frame
 
-        // Window covers the notch area + expanded space below
-        let windowWidth = expandedWidth
-        let windowHeight = expandedHeight
+        let notchHeight: CGFloat
+        let notchWidth: CGFloat
+
+        if hasNotch {
+            notchHeight = safeTop
+            let visibleFrame = screen.visibleFrame
+            let leftGap = visibleFrame.minX - screenFrame.minX
+            let rightGap = screenFrame.maxX - visibleFrame.maxX
+            let menuBarUsed = leftGap + rightGap
+            notchWidth = max(screenFrame.width - menuBarUsed - 40, 180)
+        } else {
+            notchHeight = 24
+            notchWidth = 180
+        }
+
+        // Window large enough for all three states (collapsed, expanded list, detail)
+        let windowWidth: CGFloat = 480
+        let windowHeight: CGFloat = min(screenFrame.height * 0.75, 820)
         let x = screenFrame.midX - windowWidth / 2
         let y = screenFrame.maxY - windowHeight
 
@@ -55,7 +64,6 @@ final class NotchWindow {
         hostingView.frame = panel.contentView?.bounds ?? .zero
         hostingView.autoresizingMask = [.width, .height]
 
-        // Make hosting view background transparent
         panel.contentView = hostingView
 
         panel.orderFrontRegardless()
